@@ -50,3 +50,5 @@ node_modules
 # Agent workspace caches
 /.tmp/
 /.understand-anything/
+.logs
+docs/superpowers

@@ -1,0 +1,132 @@
+---
+title: 'tmux-process-monitor'
+slug: tmux-process-monitor
+tags: [tmux, tui, process-monitor, go]
+languages: [go]
+description: 'A Go/Bubble Tea process monitor for tmux popups — thread-aware process trees, diagnostics sidebar, and multi-session telemetry.'
+image: '/images/projects/tpm-preview.png'
+stars: 2
+featured: true
+repo_url: 'https://github.com/den-tanui/tmux-process-monitor'
+---
+
+A high-performance Terminal User Interface (TUI) process monitor and manager designed exclusively for **tmux** popups. Built with **Go** and the **Charm Bubble Tea** ecosystem, it combines fast rendering, intelligent process tree traversal, and interactive controls — all within a single tmux popup.
+
+## Screenshots
+
+![Advanced diagnostics sidebar](/images/projects/tpm-preview.png)
+
+![Interactive help reference](/images/projects/tpm-help.png)
+
+![Plugin manager integration](/images/projects/tpm-plugins.png)
+
+## Features
+
+- **Fast TUI:** Built using Go and Lipgloss with a light memory footprint, rendering at 60 FPS within a tmux popup.
+- **Thread-aware process tree:** Traverses `/proc/PID/task/*/children` recursively to trace hidden children and multi-threaded runtime tasks (e.g., Node.js, Go, Java threads) that generic tree utilities miss.
+- **Scrollable diagnostics sidebar:** An interactive side panel that runs async `witr` diagnostics on the selected process.
+  - **Mouse wheel scrolling** directly over the sidebar.
+  - Falls back to a custom formatted process info view if `witr` is not installed.
+  - Reset-on-navigation logic so that switching processes automatically scrolls the sidebar back to the top.
+- **Multi-session telemetry:** Press `o` to enter a global dashboard view compiling aggregated performance telemetry (CPU%, memory, processes) across all active tmux sessions.
+- **Seamless window swapping:** Retention algorithms prioritize immutable window indexes to keep your selected process tree pane stable while switching windows or scrolling.
+- **Process control and signal firing:** Kill process trees instantly with `x` (SIGTERM) or fire custom signals with `s` (SIGKILL, etc.) from an inline input prompt.
+- **Clipboard yanking:** Copy the raw PID or the complete, un-truncated command line of any process to your system clipboard instantly.
+
+## Installation
+
+### Option 1: Via TPM (Tmux Plugin Manager) — recommended
+
+Add the following to your `~/.tmux.conf` file:
+
+```tmux
+set -g @plugin 'den-tanui/tmux-process-monitor'
+```
+
+Press `Prefix` + `I` to fetch, build, and register the plugin.
+
+### Option 2: Manual Installation
+
+Clone the repository to your tmux plugins folder and build the binary:
+
+```bash
+mkdir -p ~/.config/tmux/plugins
+git clone https://github.com/den-tanui/tmux-process-monitor ~/.config/tmux/plugins/tmux-process-monitor
+cd ~/.config/tmux/plugins/tmux-process-monitor
+make build
+```
+
+Then add this line to your `~/.tmux.conf`:
+
+```tmux
+run-shell ~/.config/tmux/plugins/tmux-process-monitor/tmux-process-monitor.tmux
+```
+
+Reload tmux with `tmux source-file ~/.tmux.conf`.
+
+## Configuration
+
+You can customize binding keys, sizing, and updates directly in your `~/.tmux.conf`.
+
+| Option                               | Default | Description                                                       |
+| ------------------------------------ | ------- | ----------------------------------------------------------------- |
+| `@tmux_process_monitor_key`          | `t`     | Key to open the process monitor popup (toggle overview with `o`). |
+| `@tmux_process_monitor_refresh_rate` | `2.0`   | Refresh rate in seconds.                                          |
+| `@tmux_process_monitor_width`        | `80%`   | Width of the tmux popup window.                                   |
+| `@tmux_process_monitor_height`       | `80%`   | Height of the tmux popup window.                                  |
+
+#### Example custom configuration
+
+```tmux
+set -g @tmux_process_monitor_key 'p'          # Bind to 'p'
+set -g @tmux_process_monitor_refresh_rate '1.0' # 1s updates
+set -g @tmux_process_monitor_width '90%'        # Wider popup
+```
+
+## Keyboard shortcuts
+
+All controls are visually formatted in a centered bar at the bottom of the screen.
+
+### Navigation and views
+
+- `h` / `l` or `←` / `→` : Switch tmux window tabs.
+- `j` / `k` or `↑` / `↓` : Navigate up and down the process tree.
+- `Enter` : Toggle tree nodes (collapse/expand children) / open full-screen `witr` view.
+- `tab` : Toggle the diagnostics sidebar panel on/off.
+- `o` : Toggle global overview (all active tmux sessions).
+- `?` : Show or hide the keyboard reference overlay.
+- `Esc` : Close overlays, detail view, or cancel signals.
+
+### Actions and clipboard
+
+- `x` : Send a `SIGTERM` to the selected process.
+- `s` : Prompt for a custom signal number (e.g. `9` for SIGKILL).
+- `y` : Yank the un-truncated full command line to the system clipboard.
+- `Y` : Yank the selected process PID to the system clipboard.
+- `Alt+h` / `l` : Scroll long command lines horizontally.
+
+## System requirements
+
+- **OS:** Linux (relies on `/proc` scanning).
+- **tmux:** 3.2+ (for popup support).
+- **Go:** 1.21+ (if compiling from source).
+- **`witr` (optional):** Install [witr](https://github.com/pranshuparmar/witr) for full verbose process diagnostics in the sidebar. If not installed, a detailed telemetry fallback pane is rendered.
+
+## TODO
+
+- Better way to discover/parse plugins
+- Search feature and bar
+- Open popup focused on current window processes
+- Popup for signals
+- Adjust niceness
+- Show nice value in process view
+- Switch to tmux session+window/pane
+- Shortcut to pause/resume a process (send sigs)
+
+## Inspiration
+
+- Based entirely on [tmux-task-monitor](https://github.com/YlanAllouche/tmux-task-monitor) — original layout and code written in Python.
+
+## License
+
+Licensed under the [MIT License](https://github.com/den-tanui/tmux-process-monitor/blob/main/LICENSE).
